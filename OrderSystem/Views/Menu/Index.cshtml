@@ -1,0 +1,55 @@
+﻿@model List<OrderSystem.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "Menu";
+}
+
+<h2>Menu (sorted by code with insertion sort)</h2>
+
+<form method="get" asp-action="Index" class="mb-3">
+    <label>Find by code (binary search)</label>
+    <input type="text" name="code" placeholder="e.g. D03" />
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+@if (ViewBag.Found != null)
+{
+    <div class="alert alert-success">
+        Found at index @ViewBag.FoundIndex:
+        <strong>@ViewBag.Found.Code</strong> - @ViewBag.Found.Name
+        (@ViewBag.Found.Category) - RM @ViewBag.Found.Price.ToString("0.00")
+    </div>
+}
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Index</th>
+            <th>Code</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Price (RM)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            int i = 0;
+        }
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@i</td>
+                <td>@item.Code</td>
+                <td>@item.Name</td>
+                <td>@item.Category</td>
+                <td>@item.Price.ToString("0.00")</td>
+            </tr>
+            i++;
+        }
+    </tbody>
+</table>
