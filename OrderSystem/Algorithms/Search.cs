@@ -1,4 +1,4 @@
-﻿using OrderSystem.Models;
+using OrderSystem.Models;
 
 namespace OrderSystem.Algorithms
 {
@@ -22,7 +22,7 @@ namespace OrderSystem.Algorithms
 
             while (low <= high)
             {
-                int mid = (low + high) / 2;
+                int mid = low + (high - low) / 2;
 
                 if (a[mid].Code == code)
                     return mid;

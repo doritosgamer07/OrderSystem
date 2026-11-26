@@ -1,0 +1,110 @@
+@model List<OrderSystem.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "New Order";
+    int tableNo = (int)ViewBag.TableNo;
+    var cartItems = (List<OrderSystem.Models.MenuItem>)ViewBag.CartItems;
+    decimal total = (decimal)ViewBag.Total;
+}
+
+<h2>New Order &ndash; Table @tableNo</h2>
+
+<form method="get" asp-action="New" class="mb-3">
+    <label>Table (1-20)</label>
+    <input type="text" name="tableNo" value="@tableNo" style="width: 80px;" />
+    <button type="submit" class="btn btn-outline-secondary btn-sm">Switch table</button>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <div class="col-md-7">
+        <h4>Menu</h4>
+        <form method="post" asp-action="AddByCode" class="mb-3">
+            <input type="hidden" name="tableNo" value="@tableNo" />
+            <label>Add by code (binary search)</label>
+            <div class="d-flex gap-2 mt-1">
+                <input type="text" name="code" placeholder="e.g. F03" style="width: 150px;" />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+            </div>
+        </form>
+
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Price (RM)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Code</td>
+                        <td>@item.Name</td>
+                        <td>@item.Category</td>
+                        <td>@item.Price.ToString("0.00")</td>
+                        <td>
+                            <form method="post" asp-action="AddByCode" class="d-inline">
+                                <input type="hidden" name="tableNo" value="@tableNo" />
+                                <input type="hidden" name="code" value="@item.Code" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Add</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-5">
+        <h4>Cart (Stack)</h4>
+        @if (cartItems.Count == 0)
+        {
+            <p class="text-muted">Cart is empty.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <tbody>
+                    @{
+                        int num = 1;
+                    }
+                    @foreach (var item in cartItems)
+                    {
+                        <tr class="@(num == 1 ? "table-warning fw-bold" : "")">
+                            <td>@num.</td>
+                            <td>@item.Name @(num == 1 ? "(top)" : "")</td>
+                            <td class="text-end">RM @item.Price.ToString("0.00")</td>
+                        </tr>
+                        num++;
+                    }
+                </tbody>
+            </table>
+        }
+
+        <p class="fw-bold text-end">Total: RM @total.ToString("0.00")</p>
+
+        <div class="d-flex gap-2">
+            <form method="post" asp-action="Undo">
+                <input type="hidden" name="tableNo" value="@tableNo" />
+                <button type="submit" class="btn btn-warning btn-sm">Undo last item</button>
+            </form>
+
+            <form method="post" asp-action="Clear">
+                <input type="hidden" name="tableNo" value="@tableNo" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">Clear</button>
+            </form>
+        </div>
+    </div>
+</div>
