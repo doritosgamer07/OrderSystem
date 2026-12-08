@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using OrderSystem.Algorithms;
 using OrderSystem.Data;
 using OrderSystem.Models;
@@ -30,16 +30,15 @@ namespace OrderSystem.Controllers
         {
             List<MenuItem> menu = LoadSortedMenu();
 
-            if (code != null)
+            if (Request.Query.ContainsKey("code"))
             {
-                code = code.Trim().ToUpper();
-
-                if (code == "")
+                if (string.IsNullOrWhiteSpace(code))
                 {
                     ViewBag.Error = "Please enter a menu code.";
                 }
                 else
                 {
+                    code = code.Trim().ToUpper();
                     int index = Search.BinarySearch(menu, code);
 
                     if (index == -1)

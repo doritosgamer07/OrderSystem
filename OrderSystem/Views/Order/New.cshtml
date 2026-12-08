@@ -7,12 +7,12 @@
     decimal total = (decimal)ViewBag.Total;
 }
 
-<h2>New Order &ndash; Table @tableNo</h2>
+<h2>New Order - Table @tableNo</h2>
 
 <form method="get" asp-action="New" class="mb-3">
     <label>Table (1-20)</label>
-    <input type="text" name="tableNo" value="@tableNo" style="width: 80px;" />
-    <button type="submit" class="btn btn-outline-secondary btn-sm">Switch table</button>
+    <input type="text" name="tableNo" value="@tableNo" size="5" />
+    <button type="submit" class="btn btn-secondary btn-sm">Switch table</button>
 </form>
 
 @if (ViewBag.Error != null)
@@ -29,11 +29,9 @@
         <h4>Menu</h4>
         <form method="post" asp-action="AddByCode" class="mb-3">
             <input type="hidden" name="tableNo" value="@tableNo" />
-            <label>Add by code (binary search)</label>
-            <div class="d-flex gap-2 mt-1">
-                <input type="text" name="code" placeholder="e.g. F03" style="width: 150px;" />
-                <button type="submit" class="btn btn-primary btn-sm">Add</button>
-            </div>
+            <label>Add by code (binary search)</label><br />
+            <input type="text" name="code" placeholder="e.g. F03" size="12" />
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
         </form>
 
         <table class="table table-sm">
@@ -55,10 +53,10 @@
                         <td>@item.Category</td>
                         <td>@item.Price.ToString("0.00")</td>
                         <td>
-                            <form method="post" asp-action="AddByCode" class="d-inline">
+                            <form method="post" asp-action="AddByCode" style="display:inline;">
                                 <input type="hidden" name="tableNo" value="@tableNo" />
                                 <input type="hidden" name="code" value="@item.Code" />
-                                <button type="submit" class="btn btn-outline-primary btn-sm">Add</button>
+                                <button type="submit" class="btn btn-primary btn-sm">Add</button>
                             </form>
                         </td>
                     </tr>
@@ -71,7 +69,7 @@
         <h4>Cart (Stack)</h4>
         @if (cartItems.Count == 0)
         {
-            <p class="text-muted">Cart is empty.</p>
+            <p>Cart is empty.</p>
         }
         else
         {
@@ -82,10 +80,19 @@
                     }
                     @foreach (var item in cartItems)
                     {
-                        <tr class="@(num == 1 ? "table-warning fw-bold" : "")">
+                        <tr>
                             <td>@num.</td>
-                            <td>@item.Name @(num == 1 ? "(top)" : "")</td>
-                            <td class="text-end">RM @item.Price.ToString("0.00")</td>
+                            <td>
+                                @if (num == 1)
+                                {
+                                    <strong>@item.Name (top)</strong>
+                                }
+                                else
+                                {
+                                    @item.Name
+                                }
+                            </td>
+                            <td>RM @item.Price.ToString("0.00")</td>
                         </tr>
                         num++;
                     }
@@ -93,18 +100,28 @@
             </table>
         }
 
-        <p class="fw-bold text-end">Total: RM @total.ToString("0.00")</p>
+        <p><strong>Total: RM @total.ToString("0.00")</strong></p>
 
-        <div class="d-flex gap-2">
-            <form method="post" asp-action="Undo">
+        <div class="mb-3">
+            <form method="post" asp-action="Undo" style="display:inline;">
                 <input type="hidden" name="tableNo" value="@tableNo" />
                 <button type="submit" class="btn btn-warning btn-sm">Undo last item</button>
             </form>
 
-            <form method="post" asp-action="Clear">
+            <form method="post" asp-action="Clear" style="display:inline;">
                 <input type="hidden" name="tableNo" value="@tableNo" />
-                <button type="submit" class="btn btn-outline-danger btn-sm">Clear</button>
+                <button type="submit" class="btn btn-danger btn-sm">Clear</button>
             </form>
         </div>
+
+        <form method="post" asp-action="SendToKitchen">
+            <input type="hidden" name="tableNo" value="@tableNo" />
+            <label>Type</label><br />
+            <select name="orderType">
+                <option value="DineIn">Dine-in</option>
+                <option value="Takeaway">Takeaway</option>
+            </select>
+            <button type="submit" class="btn btn-success btn-sm">Send to kitchen</button>
+        </form>
     </div>
 </div>

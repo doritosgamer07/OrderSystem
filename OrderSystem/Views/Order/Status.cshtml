@@ -1,0 +1,73 @@
+@model OrderSystem.Models.Order?
+
+@{
+    ViewData["Title"] = "Order Status";
+    decimal total = ViewBag.Total != null ? (decimal)ViewBag.Total : 0m;
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<h2>Order Status</h2>
+
+<form method="get" asp-action="Status" class="mb-3">
+    <label>Order number</label><br />
+    <input type="text" name="orderNo" value="@ViewBag.SearchOrderNo" placeholder="e.g. EDV-0001" />
+    <button type="submit" class="btn btn-primary btn-sm">Check (Dictionary lookup)</button>
+</form>
+
+@if (Model != null)
+{
+    <div class="border p-3" style="max-width: 500px;">
+        <h4>@Model.OrderId (@Model.OrderStatus)</h4>
+        <p>
+            Table @Model.TableNumber - @Model.OrderType - ordered @Model.CreatedAt.ToString("dd MMM yyyy HH:mm")
+        </p>
+        @if (ViewBag.Position != null)
+        {
+            <p><strong>Position in queue: @ViewBag.Position</strong></p>
+        }
+
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>RM</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td>@item.ItemName</td>
+                        <td>@item.Quantity</td>
+                        <td>@((item.UnitPrice * item.Quantity).ToString("0.00"))</td>
+                    </tr>
+                }
+                <tr>
+                    <td colspan="2"><strong>Total</strong></td>
+                    <td><strong>@total.ToString("0.00")</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        @if (Model.OrderStatus == OrderSystem.Models.OrderStatus.Waiting)
+        {
+            <form method="post" asp-action="Cancel" class="mt-2">
+                <input type="hidden" name="orderNo" value="@Model.OrderId" />
+                <button type="submit" class="btn btn-danger btn-sm">Cancel order</button>
+            </form>
+        }
+    </div>
+}

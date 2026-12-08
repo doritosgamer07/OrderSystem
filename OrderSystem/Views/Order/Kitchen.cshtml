@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = "Kitchen Board";
+    var waiting = (List<OrderSystem.Models.Order>)ViewBag.Waiting;
+    var stations = (List<OrderSystem.Models.Order?>)ViewBag.Stations;
+    var ready = (List<OrderSystem.Models.Order>)ViewBag.Ready;
+    int stationCount = (int)ViewBag.StationCount;
+}
+
+<h2>Kitchen Board</h2>
+
+<p>
+    <a asp-action="Kitchen" class="btn btn-outline-secondary btn-sm">Refresh</a>
+</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <h4>Waiting (Queue) - @waiting.Count</h4>
+        <form method="post" asp-action="StartNext" class="mb-2">
+            <button type="submit" class="btn btn-primary btn-sm">Start next order</button>
+        </form>
+
+        @if (waiting.Count == 0)
+        {
+            <p class="text-muted">No orders waiting.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <tbody>
+                    @{
+                        int i = 0;
+                    }
+                    @foreach (var o in waiting)
+                    {
+                        <tr class="@(i == 0 ? "table-warning" : "")">
+                            <td>
+                                <strong>@o.OrderId</strong> @(i == 0 ? "(Next)" : "")<br />
+                                <small>Table @o.TableNumber - @o.OrderType</small>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <h4>Preparing - @stationCount stations</h4>
+        <table class="table table-sm">
+            <tbody>
+                @for (int i = 0; i < stations.Count; i++)
+                {
+                    var order = stations[i];
+                    <tr>
+                        <td>
+                            <strong>Station @(i + 1)</strong><br />
+                            @if (order == null)
+                            {
+                                <span class="text-muted">Free</span>
+                            }
+                            else
+                            {
+                                <span>@order.OrderId - Table @order.TableNumber (@order.OrderType)</span>
+                                <form method="post" asp-action="StationDone" class="mt-1">
+                                    <input type="hidden" name="stationIndex" value="@i" />
+                                    <button type="submit" class="btn btn-success btn-sm">Done</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <h4>Ready (Queue) - @ready.Count</h4>
+        <form method="post" asp-action="CallNext" class="mb-2">
+            <button type="submit" class="btn btn-warning btn-sm">Call next</button>
+        </form>
+
+        @if (ready.Count == 0)
+        {
+            <p class="text-muted">No ready orders.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <tbody>
+                    @foreach (var o in ready)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@o.OrderId</strong> - Table @o.TableNumber<br />
+                                <small>Ready @(o.ReadyAt.HasValue ? o.ReadyAt.Value.ToString("HH:mm") : "")</small>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

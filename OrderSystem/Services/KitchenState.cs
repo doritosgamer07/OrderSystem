@@ -21,52 +21,31 @@ namespace OrderSystem.Services
 
         public void LoadFromDatabase(AppDbContext db)
         {
-            lock (Lock)
+            foreach (Order order in db.Orders.Include(o => o.OrderItems))
             {
-                WaitingOrders.Clear();
-                ReadyOrders.Clear();
-                OrdersByNumber.Clear();
-                Stations = new Order?[StationCount];
-                NextOrderNumber = 1;
-
-                foreach (Order order in db.Orders.Include(o => o.OrderItems))
+                if (!string.IsNullOrEmpty(order.OrderId))
                 {
-                    if (!string.IsNullOrEmpty(order.OrderId))
-                    {
-                        OrdersByNumber[order.OrderId] = order;
-                        UpdateNextOrderNumber(order.OrderId);
-                    }
+                    OrdersByNumber[order.OrderId] = order;
 
-                    if (order.OrderStatus == OrderStatus.Waiting)
+                    int num = int.Parse(order.OrderId.Substring(4));
+                    if (num >= NextOrderNumber)
                     {
-                        WaitingOrders.Enqueue(order);
-                    }
-                    else if (order.OrderStatus == OrderStatus.Preparing && order.StationNo.HasValue)
-                    {
-                        int slot = order.StationNo.Value - 1;
-                        if (slot >= 0 && slot < StationCount)
-                        {
-                            Stations[slot] = order;
-                        }
-                    }
-                    else if (order.OrderStatus == OrderStatus.Ready)
-                    {
-                        ReadyOrders.Enqueue(order);
+                        NextOrderNumber = num + 1;
                     }
                 }
-            }
-        }
 
-        private void UpdateNextOrderNumber(string orderId)
-        {
-            if (orderId.Length <= 4)
-            {
-                return;
-            }
-
-            if (int.TryParse(orderId.Substring(4), out int number) && number >= NextOrderNumber)
-            {
-                NextOrderNumber = number + 1;
+                if (order.OrderStatus == OrderStatus.Waiting)
+                {
+                    WaitingOrders.Enqueue(order);
+                }
+                else if (order.OrderStatus == OrderStatus.Preparing && order.StationNo != null)
+                {
+                    Stations[order.StationNo.Value - 1] = order;
+                }
+                else if (order.OrderStatus == OrderStatus.Ready)
+                {
+                    ReadyOrders.Enqueue(order);
+                }
             }
         }
     }

@@ -1,0 +1,28 @@
+@model List<OrderSystem.Models.BenchmarkRow>
+
+@{
+    ViewData["Title"] = "Search Benchmark";
+}
+
+<h2>Search Benchmark</h2>
+<p>Comparing Linear Search O(n) vs Binary Search O(log n) using Stopwatch (worst-case target, @Model[0].Repeats repeats each).</p>
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>n (items)</th>
+            <th>Linear Search (ms)</th>
+            <th>Binary Search (ms)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.Size.ToString("N0")</td>
+                <td>@row.LinearMs.ToString("0.0000")</td>
+                <td>@row.BinaryMs.ToString("0.0000")</td>
+            </tr>
+        }
+    </tbody>
+</table>
