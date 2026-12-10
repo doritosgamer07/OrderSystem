@@ -465,7 +465,7 @@ namespace OrderSystem.Controllers
                 }
 
                 order.OrderStatus = OrderStatus.Cancelled;
-                _context.Orders.Update(order);
+                _context.Orders.Update(orderorder);
                 _context.SaveChanges();
 
                 TempData["Message"] = "Order " + clean + " has been cancelled.";

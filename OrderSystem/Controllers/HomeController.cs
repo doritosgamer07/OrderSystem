@@ -65,7 +65,7 @@ namespace OrderSystem.Controllers
             {
                 if (order.CreatedAt.Date == selectedDate)
                 {
-                    if (order.OrderStatus != OrderStatus.Cancelled)
+                    if (order.OrderStatus == OrderStatus.Cancelled)
                     {
                         cancelledCount++;
                     }
@@ -75,7 +75,7 @@ namespace OrderSystem.Controllers
 
                         foreach (var item in order.OrderItems)
                         {
-                            decimal lineTotal = item.UnitPrice;
+                            decimal lineTotal = item.UnitPrice * item.Quantity;
                             totalRevenue += lineTotal;
 
                             if (itemMap.ContainsKey(item.MenuItemCode))
